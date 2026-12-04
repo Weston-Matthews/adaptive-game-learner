@@ -51,6 +51,7 @@ user32.keybd_event.argtypes = [
     wintypes.BYTE, wintypes.BYTE, wintypes.DWORD, ctypes.c_size_t
 ]
 
+MOUSEEVENTF_MOVE = 0x0001
 MOUSEEVENTF_LEFTDOWN = 0x0002
 MOUSEEVENTF_LEFTUP = 0x0004
 MOUSEEVENTF_RIGHTDOWN = 0x0008
@@ -179,7 +180,9 @@ class WindowsDesktopAdapter(GameAdapter):
     def _move(self, nx: int, ny: int) -> tuple[int, str]:
         sx, sy = self.norm_to_screen(nx, ny)
         user32.SetCursorPos(sx, sy)
-        time.sleep(0.07)  # Allow Flash/Ruffle/Unity to update hover state & cursor
+        user32.mouse_event(MOUSEEVENTF_MOVE, 1, 0, 0, 0)
+        user32.SetCursorPos(sx, sy)
+        time.sleep(0.18)  # Let engine process WM_MOUSEMOVE and swap cursor
         return get_cursor_label(self.std_handles)
 
     def _left_click(self, nx: int, ny: int) -> str:
