@@ -16,6 +16,10 @@ __pycache__/
 logs/
 memory/
 memory_*/
+universal_state.json
 .env
 .harness_state.json
-prev_frame.png
+*.png
+
+# Self critique and memory generation
+batch_scores.md

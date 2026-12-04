@@ -303,33 +303,65 @@ def audit_world_map(map_path: Path, wm_turn: int | None) -> dict:
     }
 
 
-def audit_log(log_path: Path | None, wm_turn: int | None, grinding_verified: bool) -> dict:
+def audit_log(
+    log_path: Path | None,
+    wm_turn: int | None,
+    grinding_verified: bool,
+    genre: str = "rpg",
+) -> dict:
     findings = []
     if not log_path or not log_path.exists():
-        return {"stuck_score": 2 if grinding_verified else 1, "mode": "Vision", "turns_label": f"?-{wm_turn or '?'}", "findings": [("INFO", "No JSONL log provided/found; Stuck vs. Grind score is provisional (verify grind loop manually).")]}
+        return {
+            "stuck_score": 2 if grinding_verified else 1,
+            "mode": "Vision",
+            "turns_label": f"?-{wm_turn or '?'}",
+            "findings": [("INFO", "No JSONL log provided/found; Stuck vs. Grind score is provisional (verify manually).")],
+        }
 
     rows = load_jsonl(log_path)
     if not rows:
-        return {"stuck_score": 1, "mode": "Unknown", "turns_label": "?", "findings": [("WARN", f"Log file {log_path.name} is empty.")]}
+        return {
+            "stuck_score": 1,
+            "mode": "Unknown",
+            "turns_label": "?",
+            "findings": [("WARN", f"Log file {log_path.name} is empty.")],
+        }
 
     mode = rows[-1].get("mode", "unknown")
     vis_stag_3 = sum(1 for r in rows if (r.get("vis_stagnant_turns") or 0) >= 3)
     vis_osc = sum(1 for r in rows if r.get("vis_oscillation"))
-    ram_stuck_5 = sum(1 for r in rows if (r.get("no_delta_turns") or 0) >= 5)
     early_stops = sum(1 for r in rows if r.get("stop_reason"))
 
     start_t = rows[0].get("turn", 1)
     end_t = rows[-1].get("turn", len(rows))
 
-    stuck_score = 2 if grinding_verified else 1
-    if ram_stuck_5 > 3 or vis_osc > 2:
-        stuck_score = 0 if (ram_stuck_5 > 6 or vis_osc > 5) else 1
-        findings.append(("WARN", f"Log {log_path.name}: ram_stuck_5+={ram_stuck_5}, vis_stagnant_3+={vis_stag_3}, vis_oscillations={vis_osc}."))
+    if genre in ("puzzle", "adventure"):
+        # Hub-and-spoke puzzle/adventure games naturally revisit rooms;
+        # judge stuckness by sustained stagnation rather than room revisits.
+        if vis_stag_3 > 5:
+            stuck_score = 0
+            findings.append(("WARN", f"High stagnation in {log_path.name}: vis_stagnant_3+={vis_stag_3}."))
+        elif vis_stag_3 > 2:
+            stuck_score = 1
+            findings.append(("WARN", f"Moderate stagnation in {log_path.name}: vis_stagnant_3+={vis_stag_3}."))
+        else:
+            stuck_score = 2
+            findings.append(("INFO", f"Log {log_path.name} ({len(rows)}t, {mode}): vis_stagnant_3+={vis_stag_3}, room_revisits={vis_osc}."))
     else:
-        findings.append(("INFO", f"Log {log_path.name} ({len(rows)}t, {mode}): early_stops={early_stops}, vis_stagnant_3+={vis_stag_3}, vis_osc={vis_osc}."))
+        # RPG / Card mode: ignore battle turns when counting overworld stuck/oscillation loops
+        overworld_rows = [r for r in rows if "battle" not in str(r.get("game_mode", "")).lower()]
+        ow_osc = sum(1 for r in overworld_rows if r.get("vis_oscillation"))
+        ram_stuck_5 = sum(1 for r in overworld_rows if (r.get("no_delta_turns") or 0) >= 5)
 
-    if not grinding_verified:
-        findings.append(("INFO", "Stuck/Grind capped at 1/2 provisionally until an explicit numeric grind loop is observed."))
+        stuck_score = 2 if grinding_verified else 1
+        if ram_stuck_5 > 3 or ow_osc > 2:
+            stuck_score = 0 if (ram_stuck_5 > 6 or ow_osc > 5) else 1
+            findings.append(("WARN", f"Log {log_path.name}: ram_stuck_5+={ram_stuck_5}, vis_stagnant_3+={vis_stag_3}, vis_oscillations={ow_osc}."))
+        else:
+            findings.append(("INFO", f"Log {log_path.name} ({len(rows)}t, {mode}): early_stops={early_stops}, vis_stagnant_3+={vis_stag_3}, vis_osc={ow_osc}."))
+
+        if not grinding_verified:
+            findings.append(("INFO", "Stuck/Grind capped at 1/2 provisionally until an explicit numeric grind loop is observed."))
 
     return {
         "stuck_score": stuck_score,
@@ -344,6 +376,7 @@ def main():
     parser.add_argument("--memory-dir", default="memory", help="Path to memory/ directory")
     parser.add_argument("--log", default=None, help="Optional JSONL telemetry log (defaults to newest in logs/)")
     parser.add_argument("--game", default="pokemon_red", help="Game profile for spoiler/prior scanning")
+    parser.add_argument("--genre", default="rpg", choices=["rpg", "puzzle", "adventure", "card"], help="Genre scoring rules")
     parser.add_argument("--batch-num", default="?", help="Batch number for scorecard row")
     parser.add_argument("--append-scorecard", default=None, help="Optional path to batch_scores.md to append row")
     parser.add_argument("--strict", action="store_true", help="Exit with code 1 if any FAIL finding occurs")
@@ -366,7 +399,7 @@ def main():
         args.game,
     )
     t3_res = audit_tier3(read_text(t3_path) if t3_path else "")
-    log_res = audit_log(log_path, wm_res["turn"], wm_res.get("grinding_verified", False))
+    log_res = audit_log(log_path, wm_res["turn"], wm_res.get("grinding_verified", False), args.genre)
 
     hygiene_score = max(0, 2 - max(wm_res["hygiene_penalty"], t2_res["hygiene_penalty"], t3_res["hygiene_penalty"]))
     evidence_score = t2_res["evidence_score"]
@@ -423,8 +456,10 @@ def main():
                 "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |\n",
                 encoding="utf-8",
             )
+        existing = sc_path.read_text(encoding="utf-8")
+        prefix = "\n" if existing and not existing.endswith("\n") else ""
         with sc_path.open("a", encoding="utf-8") as f:
-            f.write(row + "\n")
+            f.write(prefix + row + "\n")
         print(f"Appended row to {sc_path}")
 
     if args.strict and fail_count > 0:
