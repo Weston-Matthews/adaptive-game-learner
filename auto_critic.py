@@ -38,12 +38,21 @@ POKEMON_RED_SENSITIVE_TERMS = {
     "type chart", "4x weak", "immune to poison", "can't be poisoned",
 }
 
+# Balatro entities/concepts that should only appear in Tier 2 if encountered/logged
+BALATRO_SENSITIVE_TERMS = {
+    "ramen", "8-ball", "8 ball", "antimatter", "crystal ball",
+    "blueprint", "brainstorm", "perkeo", "triboulet", "canio", "yorick", "chicot",
+    "gros michel", "cavendish", "baron", "mime", "photograph", "hanging chad",
+    "spectral", "polychrome", "holographic", "foil", "negative",
+}
+
 # Game-specific nouns that shouldn't appear outside provenance parens in Tier 3
 TIER3_GAME_LEAK_TERMS = {
     "pokemon", "pokémon", "poké", "bulbasaur", "charmander", "squirtle",
     "weedle", "caterpie", "pidgey", "rattata", "pikachu", "onix", "geodude",
     "pallet", "viridian", "pewter", "cerulean", "brock", "misty", "oak",
     "tackle", "growl", "leech seed", "poison sting", "string shot",
+    "balatro", "joker", "jokers", "tarot", "tarots", "ante", "blinds", "voucher",
 }
 
 # Harness-internal jargon that shouldn't pollute pure game-genre heuristics in Tier 3
@@ -189,6 +198,12 @@ def audit_tier2(t2_text: str, turn_num: int | None, has_world_map: bool, map_tex
                     findings.append(("WARN", f"Review Tier 2 mention of '{term}' (verify it was observed on screen, not recalled)."))
                     if term in {"immune to poison", "can't be poisoned", "type chart", "4x weak"}:
                         evidence_score = min(evidence_score, 1)
+    
+    if game_profile == "balatro":
+        t2_lower = t2_text.lower()
+        for term in sorted(BALATRO_SENSITIVE_TERMS):
+            if re.search(rf"\b{re.escape(term)}\b", t2_lower):
+                findings.append(("WARN", f"Review Tier 2 mention of '{term}' (verify name/effect was read on screen, not recalled)."))
 
     # Disproven Graveyard audit
     graveyard_score = 2
