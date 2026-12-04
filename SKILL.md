@@ -126,7 +126,10 @@ Update the memory files (Workspace Mode) or output the updated Markdown state bl
 
 ## Gotchas
 
-- **Prior Knowledge Bias (Strict Blind-Playthrough Rule):** Separate *genre heuristics* (allowed in Tier 3, e.g., "status items cure debuffs") from *title-specific pre-training trivia* (e.g., Pokémon typings, immunities, item locations, gym rosters). Never rely on unverified title-specific knowledge to justify a decision or skip a precaution; if you recall a title-specific fact, treat it strictly as an untested Tier 1 hypothesis and verify it on screen first (e.g., checking a unit's Stats screen or observing the interaction in combat).
+- **Prior Knowledge Bias (Strict Blind-Playthrough & Mandatory Inspection Gate):**
+  - **Allowed baseline:** Universal real-world rules explicitly invoked by the game (e.g., standard playing-card/poker hand rankings, basic arithmetic) and game-agnostic Tier 3 genre heuristics.
+  - **Quarantined game content:** All title-specific entities and rules (Jokers, booster packs, consumables, relics, vouchers, enemy/boss effects, item locations, hidden names). Never use pre-training memory to name hidden `"Not Discovered"` items or decide whether to buy, use, or skip them.
+  - **Mandatory Inspection Gate:** Before buying, opening, using, OR deliberately skipping any unfamiliar card, pack, voucher, relic, or modifier, you MUST inspect its tooltip (`hover`) or in-game info panel first and cite the observed tooltip text in your Turn Observation. Never record `(unverified)` items in Tier 2—inspect them first or leave them out until observed.
 - **Tier 2 Diary Bloat:** Do not append turn-by-turn logs or raw cutscene text to Tier 2. Distill new findings into existing bullets and prune resolved one-offs so Tier 2 stays fast to scan.
 - **Re-testing Failed Ideas:** Never delete an active failed hypothesis silently. Log it in the Disproven Graveyard so it does not resurface 15 turns later; only prune it once the situation is permanently behind you.
 - **Unbounded Grinding:** Never enter a grind loop without a concrete exit condition (level, gold amount, or item count).
