@@ -335,7 +335,7 @@ def audit_log(
     start_t = rows[0].get("turn", 1)
     end_t = rows[-1].get("turn", len(rows))
 
-    if genre in ("puzzle", "adventure"):
+    if genre in ("puzzle", "adventure", "card"):
         # Hub-and-spoke puzzle/adventure games naturally revisit rooms;
         # judge stuckness by sustained stagnation rather than room revisits.
         if vis_stag_3 > 5:
@@ -391,6 +391,9 @@ def main():
 
     wm_res = audit_working_memory(read_text(wm_path))
     map_res = audit_world_map(map_path, wm_res["turn"])
+    if args.genre == "card" and not map_res["exists"]:
+        map_res["map_score"] = 2
+        map_res["findings"] = [("INFO", "Spatial world_map.json not applicable for card games.")]
     t2_res = audit_tier2(
         read_text(t2_path) if t2_path else "",
         wm_res["turn"],

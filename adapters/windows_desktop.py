@@ -132,7 +132,9 @@ class WindowsDesktopAdapter(GameAdapter):
 
     def _find_window(self, query: str) -> tuple[int, str]:
         q = query.lower()
-        matches = [(h, t) for h, t in list_visible_windows() if q in t.lower()]
+        windows = list_visible_windows()
+        exact = [(h, t) for h, t in windows if t.strip().lower() == q]
+        matches = exact or [(h, t) for h, t in windows if q in t.lower()]
         if not matches:
             available = "\n".join(f"  - {t}" for _, t in list_visible_windows()[:20])
             raise RuntimeError(
