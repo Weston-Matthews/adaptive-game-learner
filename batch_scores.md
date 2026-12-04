@@ -1,0 +1,5 @@
+| Batch | Turns | Mode | Hygiene | Evidence | Goal Stack | Map | Graveyard | Stuck/Grind | Total (/12) | Notes |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 1 | 1–10 | RAM | /2 | /2 | /2 | /2 | /2 | /2 | /12 | |
+| 2 | 11–20 | RAM | /2 | /2 | /2 | /2 | /2 | /2 | /12 | |
+| 3 | 21–30 | Vision | /2 | /2 | /2 | /2 | /2 | /2 | /12 | || pewter_brock | 1-337 | Vision | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 10/12 | 0 fail, 4 warn (auto_critic) |

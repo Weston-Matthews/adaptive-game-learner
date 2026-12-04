@@ -9,7 +9,13 @@ __pycache__/
 *.gba
 *.state
 
+# Notes
+*.txt
+
 # Runtime outputs & local secrets
 logs/
 memory/
+memory_*/
 .env
+.harness_state.json
+prev_frame.png
