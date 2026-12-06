@@ -1,25 +1,26 @@
-# Python virtual environment & cache
+# Python & environments
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
 
-# Game ROMs & emulator save states
+# Game ROMs & save states
 *.gb
 *.gbc
 *.gba
 *.state
 
-# Notes
-*.txt
-
-# Runtime outputs & local secrets
+# Runtime outputs, captures & local session state
 logs/
 memory/
 memory_*/
-universal_state.json
-.env
 .harness_state.json
-*.png
-
-# Self critique and memory generation
+frame.png
+frame_grid.png
+prev_frame.png
+zoom*.png
 batch_scores.md
+
+# Local secrets & archives
+.env
+*.zip

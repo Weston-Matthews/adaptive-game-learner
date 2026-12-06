@@ -1,0 +1,32 @@
+Read SKILL.md and operate in Workspace Mode using isolated memory files in `memory/balatro/`:
+- Tier 1: `memory/balatro/working_memory.md`
+- Tier 2: `memory/balatro/game_balatro.md`
+- Tier 3: `memory/balatro/genre_card.md`
+
+Do NOT use `nav_tool.py` or `world_map.json` (this game has no room-to-room map). Instead, track current run state (Ante, Blind, Score vs. Target, Hands/Discards left, Money, active Jokers in exact left-to-right order, Consumables, and Deck modifications) concisely in Tier 1, and track confirmed UI layout, scoring rules, observed Joker/Tarot/Planet/Voucher/Boss effects, and the Disproven Graveyard in Tier 2.
+
+Create any missing files in `memory/balatro/` cleanly on Turn 1. Follow the Strict Blind-Playthrough Rule: never rely on outside Balatro walkthroughs, memorized Joker effects, or unverified scoring formulas. Discover every card, Joker, consumable, boss blind, and scoring rule strictly from on-screen tooltips and observed results.
+
+Mandatory Shop Rule: Never buy, open, or skip an unfamiliar Pack, Joker, Voucher, Planet, or Tarot until you have hovered it and read its tooltip on screen (even if you recognize its art or name).
+
+Controls (Universal Desktop Adapter):
+- Always inspect `frame_grid.png` (normalized 0..1000 grid with a red crosshair on your last click/hover).
+- Run actions with:
+  `.\.venv\Scripts\python.exe step_universal.py "<commands>" --window "Balatro" --settle 0.8`
+- Supported semicolon-separated commands:
+  - `click X Y` / `rclick X Y` (select/deselect cards, buy/use items, press buttons; you may batch multiple card selections before clicking a play/discard button once coordinates are confirmed)
+  - `hover X Y` (CRITICAL: use this to inspect tooltips on unfamiliar Jokers, Blinds, Vouchers, Packs, or enhanced cards—the screenshot captures the tooltip while the cursor stays parked there!)
+  - `drag X1 Y1 X2 Y2` (reposition draggable items or cards if supported)
+  - `wait <seconds>` (append `wait 1.8` after playing a hand, cashing out, or opening a booster pack so scoring animations finish before capture)
+  - `key <name>`
+- For tiny card text, seals, or tooltips, inspect without spending a turn:
+  `.\.venv\Scripts\python.exe step_universal.py "" --window "Balatro" --zoom X1 Y1 X2 Y2`
+  and inspect `frame_zoom.png`.
+
+Math & Probability Scratchpad (Optional):
+- You may run short one-off Python calculations via `.\.venv\Scripts\python.exe -c "..."` to check exact scoring math, expected value, or draw probabilities—ONLY using rules and numbers you have already observed on screen.
+
+Important Visual Note:
+- This game has an animated background shader, so `Visual Delta:` will stay non-zero even if a click missed its target. Always verify State Delta directly from the screenshot (selected cards raised, score/hands/money changed, tooltip visible).
+
+Play for 15 turns (counting `[Desktop | Turn N]` output), updating your memory files as you go, then stop and summarize what you discovered.

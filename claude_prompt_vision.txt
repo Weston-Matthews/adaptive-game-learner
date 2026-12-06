@@ -1,0 +1,13 @@
+Read `SKILL.md` and operate in Workspace Mode using `memory/working_memory.md`, `memory/game_pokemon_red.md`, `memory/genre_rpg.md`, and `memory/world_map.json` (spatial graph).
+
+You are running in PURE VISION-ONLY MODE (zero RAM coordinates or internal telemetry). Rely strictly on `frame.png`, `nav_tool.py`, and the `Visual Delta:` line printed after each turn:
+- **Spatial Navigation (`nav_tool.py`):** Do NOT write long map descriptions into `game_pokemon_red.md`. Use `.\.venv\Scripts\python.exe nav_tool.py` to query and update `memory/world_map.json`:
+  - Route planning: `nav_tool.py route <from> <to> [--algo astar|dijkstra|bfs]` or `nav_tool.py nearest <from> healer`
+  - Inspect current area: `nav_tool.py show <node>` or `nav_tool.py list --unexplored`
+  - Record discoveries: `nav_tool.py add-node`, `add-edge`, `add-poi`, `mark-unexplored`
+- **Stuck Guard:** If `Visual Delta:` reports `Stagnant turns: 3+` (NO VISUAL DELTA) or `OSCILLATION WARNING` outside an intentional numeric grind loop, execute Step 3 (Pattern Break) immediately.
+
+Play Pokémon Red for EXACTLY 15 turns (stop promptly at turn 15 — do not overshoot): on each turn, inspect `frame.png`, follow all 6 steps of the Turn Loop, update memory/world_map as needed, and run:
+`.\.venv\Scripts\python.exe step_game.py "<actions>" --vision-only`
+
+You may batch up to 20 inputs per turn along confirmed paths or linear dialogue (the harness stops early on visual fades/flashes); use short bursts for menus, choices, or unfamiliar rooms. Stop after 15 turns and summarize your progress.
