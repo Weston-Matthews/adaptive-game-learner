@@ -84,7 +84,7 @@ def resolve_node_id(world: dict, query: str) -> str:
         return matches[0]
     if len(matches) > 1:
         raise KeyError(f"Ambiguous location '{query}'; matches: {', '.join(matches)}")
-    raise KeyError(f"Unknown location '{query}'. Run `python nav_tool.py list` to see known nodes.")
+    raise KeyError(f"Unknown location '{query}'. Run `python -m harness.nav_tool list` to see known nodes.")
 
 
 def _heuristic(world: dict, a_id: str, b_id: str) -> float:

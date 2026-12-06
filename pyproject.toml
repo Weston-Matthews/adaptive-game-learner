@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adaptive-game-learner"
+version = "0.1.0"
+description = "Input-agnostic LLM skill (SKILL.md) plus a modular harness for slow, thinking-first video games."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = ["pillow"]
+
+[project.optional-dependencies]
+desktop = ["mss"]
+pyboy = ["pyboy"]
+api = ["anthropic"]
+all = ["mss", "pyboy", "anthropic"]
+
+[tool.setuptools.packages.find]
+include = ["harness*", "adapters*", "eval*"]

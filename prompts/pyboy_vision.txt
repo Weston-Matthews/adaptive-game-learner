@@ -1,0 +1,13 @@
+Read `SKILL.md` and operate in Workspace Mode using `memory/working_memory.md`, `memory/game_<GAME_SLUG>.md`, `memory/genre_<GENRE>.md`, and `memory/world_map.json` (spatial graph). Create any missing files cleanly on Turn 1.
+
+You are running in PURE VISION-ONLY MODE (zero RAM coordinates or internal telemetry). Rely strictly on `frame.png`, `harness.nav_tool`, and the `Visual Delta:` line printed after each turn:
+- **Spatial Navigation (`harness.nav_tool`):** Do NOT write long map descriptions into Tier 2. Use `python -m harness.nav_tool` to query and update `memory/world_map.json`:
+  - Route planning: `python -m harness.nav_tool route <from> <to> [--algo astar|dijkstra|bfs]` or `python -m harness.nav_tool nearest <from> healer`
+  - Inspect current area: `python -m harness.nav_tool show <node>` or `python -m harness.nav_tool list --unexplored`
+  - Record discoveries: `add-node`, `add-edge`, `add-poi`, `mark-unexplored`
+- **Stuck Guard:** If `Visual Delta:` reports `Stagnant turns: 3+` (NO VISUAL DELTA) or `OSCILLATION WARNING` outside an intentional numeric grind loop, execute Step 3 (Pattern Break) immediately.
+
+Play for EXACTLY <N_TURNS> turns (stop promptly — do not overshoot): on each turn, inspect `frame.png`, follow all 6 steps of the Turn Loop, update memory/world_map as needed, and run:
+`python -m adapters.pyboy.step_game "<actions>" --vision-only`
+
+You may batch up to 20 inputs per turn along confirmed paths or linear dialogue (the harness stops early on visual fades/flashes); use short bursts for menus, choices, or unfamiliar rooms. Stop after <N_TURNS> turns and summarize your progress.

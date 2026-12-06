@@ -1,4 +1,4 @@
-# step_universal.py
+# harness/step_universal.py
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ import sys
 
 from PIL import Image, ImageDraw
 
-from adapters.windows_desktop import WindowsDesktopAdapter, list_visible_windows
-import vision_delta
+from adapters.desktop.windows_desktop import WindowsDesktopAdapter, list_visible_windows
+from harness import vision_delta
 
 STATE_FILE = Path(".universal_state.json")
 FRAME_RAW = Path("frame.png")

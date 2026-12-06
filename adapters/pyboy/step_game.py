@@ -1,4 +1,4 @@
-"""Execute one turn via live_server.py (if running) or headless PyBoy fallback.
+"""Execute one turn via adapters.pyboy.live_server (if running) or headless PyBoy fallback.
 
 Phase 2A + 2B upgrades:
   - Always logs ground-truth RAM telemetry + visual delta to logs/*.jsonl
@@ -21,9 +21,9 @@ from pathlib import Path
 from PIL import Image
 from pyboy import PyBoy
 
-from ram_telemetry import read_pokemon_red_state
-from turn_logger import HarnessSession
-from vision_delta import is_uniform_transition_frame
+from adapters.pyboy.ram_telemetry import read_pokemon_red_state
+from harness.turn_logger import HarnessSession
+from harness.vision_delta import is_uniform_transition_frame
 
 ROM_PATH = "pokemon_red.gb"
 STATE_PATH = "autosave.state"

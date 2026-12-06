@@ -1,4 +1,4 @@
-# base.py
+# adapters/base.py
 
 from __future__ import annotations
 

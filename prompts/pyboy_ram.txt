@@ -1,0 +1,8 @@
+Read SKILL.md and operate in Workspace Mode using `memory/working_memory.md`, `memory/game_<GAME_SLUG>.md`, and `memory/genre_<GENRE>.md` (create memory/ if missing).
+
+Play for <N_TURNS> turns:
+1. On each turn, inspect frame.png, follow the Turn Loop in SKILL.md, update the memory files as needed, and run:
+   python -m adapters.pyboy.step_game "<actions>"
+   (Add --vision-only to disable RAM telemetry.)
+2. You may batch up to 20 inputs per turn along confirmed walkable paths or safe dialogue cadences (the harness stops early on battles or map transitions in RAM mode). Drop back to short bursts or single steps for menus, choices, or unfamiliar interactions.
+3. Follow Distill & Prune strictly: keep memory/working_memory.md compact, summarize completed beats as 1-line Story Milestones in memory/game_<GAME_SLUG>.md (no turn-by-turn logs or verbatim transcripts), and promote clear cross-game lessons to memory/genre_<GENRE>.md.

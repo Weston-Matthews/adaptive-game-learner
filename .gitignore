@@ -3,23 +3,29 @@
 __pycache__/
 *.pyc
 *.egg-info/
+build/
 
-# Game ROMs & save states
+# Game ROMs, save RAM, save states & game binaries
 *.gb
 *.gbc
 *.gba
+*.ram
 *.state
+*.exe
 
-# Runtime outputs, captures & local session state
+# Runtime outputs & local session state
 logs/
 memory/
 memory_*/
+batch_scores.md
 .harness_state.json
+.universal_state.json
 frame.png
 frame_grid.png
+frame_zoom.png
 prev_frame.png
+prev_desktop_frame.png
 zoom*.png
-batch_scores.md
 
 # Local secrets & archives
 .env

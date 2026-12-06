@@ -1,0 +1,22 @@
+Read SKILL.md and operate in Workspace Mode using isolated memory files in `memory/<GAME_SLUG>/`:
+- Tier 1: `memory/<GAME_SLUG>/working_memory.md`
+- Tier 2: `memory/<GAME_SLUG>/game_<GAME_SLUG>.md`
+- Tier 3: `memory/<GAME_SLUG>/genre_point_and_click.md`
+- Spatial Graph: `memory/<GAME_SLUG>/world_map.json` (use `python -m harness.nav_tool --map memory/<GAME_SLUG>/world_map.json ...` to map rooms, directional exits, locked puzzles, and collected items).
+
+Create any missing files in `memory/<GAME_SLUG>/` cleanly on Turn 1. Follow the Strict Blind-Playthrough Rule: never use outside walkthrough knowledge; discover every room, hotspot, item effect, and puzzle rule strictly from on-screen evidence.
+
+Controls (Universal Desktop Adapter):
+- Always inspect `frame_grid.png` (which overlays a normalized 0..1000 coordinate grid on the game canvas and marks your last click/hover with a red crosshair).
+- Run actions with:
+  `python -m harness.step_universal "<commands>" --window "<WINDOW_TITLE>"`
+- Supported semicolon-separated commands:
+  - `click X Y` / `dclick X Y` / `rclick X Y` (X, Y in 0..1000)
+  - `hover X Y` (moves mouse without clicking and reports `Cursor Feedback:` — use this to probe suspected hotspots or edge navigation arrows!)
+  - `drag X1 Y1 X2 Y2`
+  - `key <name>` / `wait <seconds>`
+- To inspect a tiny detail, rune, or lock closely without spending a turn, run:
+  `python -m harness.step_universal "" --window "<WINDOW_TITLE>" --zoom X1 Y1 X2 Y2`
+  and inspect `frame_zoom.png`.
+
+Play for <N_TURNS> turns (counting `[Desktop | Turn N]` output), updating your memory files as you go, then stop and summarize what you discovered.

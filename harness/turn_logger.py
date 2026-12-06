@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from PIL import Image
 
-from vision_delta import (
+from harness.vision_delta import (
     VisionDeltaReport,
     analyze_frame_delta,
     load_image_if_exists,

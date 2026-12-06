@@ -1,0 +1,24 @@
+Read SKILL.md and operate in Workspace Mode using isolated memory files in `memory/<GAME_SLUG>/`:
+- Tier 1: `memory/<GAME_SLUG>/working_memory.md`
+- Tier 2: `memory/<GAME_SLUG>/game_<GAME_SLUG>.md`
+- Tier 3: `memory/<GAME_SLUG>/genre_puzzle.md`
+- Optional Spatial Graph (for level-select hubs or overworlds): `memory/<GAME_SLUG>/world_map.json` via `python -m harness.nav_tool --map memory/<GAME_SLUG>/world_map.json ...`
+
+Create any missing files in `memory/<GAME_SLUG>/` cleanly on Turn 1. Follow the Strict Blind-Playthrough Rule: never use outside solutions or memorized level layouts; discover every rule, mechanic, and interaction strictly from on-screen evidence. Record each confirmed rule in Tier 2 and each disproven hypothesis in the Disproven Graveyard so it is never re-tested.
+
+Controls (Universal Desktop Adapter):
+- Always inspect `frame_grid.png` (normalized 0..1000 grid with a red crosshair on your last click/hover).
+- Run actions with:
+  `python -m harness.step_universal "<commands>" --window "<WINDOW_TITLE>"`
+- Supported semicolon-separated commands:
+  - `key <name>` or `key <name> xN` (up to 15 repeats; use short bursts until a movement rule is confirmed)
+  - `click X Y` / `rclick X Y` / `hover X Y` / `drag X1 Y1 X2 Y2` (X, Y in 0..1000)
+  - `wait <seconds>`
+- If the game has an undo or restart key, confirm it early and record it in Tier 2; prefer undo over repeating a failed sequence.
+- To inspect small details without spending a turn, run:
+  `python -m harness.step_universal "" --window "<WINDOW_TITLE>" --zoom X1 Y1 X2 Y2`
+  and inspect `frame_zoom.png`.
+
+Stuck Guard: If `Visual Delta:` reports `Stagnant turns: 3+` or `OSCILLATION WARNING`, execute the Pattern Break step from SKILL.md immediately.
+
+Play for <N_TURNS> turns (counting `[Desktop | Turn N]` output), updating your memory files as you go, then stop and summarize what you discovered.

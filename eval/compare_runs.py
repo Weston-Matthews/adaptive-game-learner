@@ -1,7 +1,7 @@
 """Side-by-side benchmark comparison for RAM-assisted vs. Vision-Only runs.
 
 Supports both Claude Code Pro CLI logs and Anthropic API logs, and expands
-wildcards internally so Windows PowerShell (`logs\*.jsonl`) works cleanly.
+wildcards internally so Windows PowerShell (`logs\\*.jsonl`) works cleanly.
 """
 
 from __future__ import annotations
@@ -80,8 +80,8 @@ def summarize(path: Path) -> dict:
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: python compare_runs.py <run1.jsonl> [run2.jsonl ...]")
-        print("Tip (Windows PowerShell): python compare_runs.py logs\*.jsonl")
+        print("Usage: python -m eval.compare_runs <run1.jsonl> [run2.jsonl ...]")
+        print("Tip (Windows PowerShell): python -m eval.compare_runs logs\\*.jsonl")
         sys.exit(1)
 
     paths = expand_paths(sys.argv[1:])

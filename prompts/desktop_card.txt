@@ -1,0 +1,32 @@
+Read SKILL.md and operate in Workspace Mode using isolated memory files in `memory/<GAME_SLUG>/`:
+- Tier 1: `memory/<GAME_SLUG>/working_memory.md`
+- Tier 2: `memory/<GAME_SLUG>/game_<GAME_SLUG>.md`
+- Tier 3: `memory/<GAME_SLUG>/genre_card.md`
+
+Do NOT use `harness.nav_tool` or `world_map.json` (card/deckbuilder games have no room-to-room map). Instead, track the current run state (e.g., round/stage, score vs. target, hands/discards or energy left, currency, active modifiers in exact on-screen order, consumables, and deck modifications) concisely in Tier 1, and track confirmed UI layout, scoring rules, observed card/modifier/boss effects, and the Disproven Graveyard in Tier 2.
+
+Create any missing files in `memory/<GAME_SLUG>/` cleanly on Turn 1. Follow the Strict Blind-Playthrough Rule: never rely on outside walkthroughs, memorized card effects, or unverified scoring formulas. Discover every card, modifier, consumable, boss, and scoring rule strictly from on-screen tooltips and observed results.
+
+Mandatory Shop Rule: Never buy, open, or skip an unfamiliar item, pack, or upgrade until you have hovered it and read its tooltip on screen (even if you recognize its art or name).
+
+Controls (Universal Desktop Adapter):
+- Always inspect `frame_grid.png` (normalized 0..1000 grid with a red crosshair on your last click/hover).
+- Run actions with:
+  `python -m harness.step_universal "<commands>" --window "<WINDOW_TITLE>" --settle 0.8`
+- Supported semicolon-separated commands:
+  - `click X Y` / `rclick X Y` (select/deselect cards, buy/use items, press buttons; you may batch multiple card selections before clicking a play/discard button once coordinates are confirmed)
+  - `hover X Y` (CRITICAL: use this to inspect tooltips on unfamiliar cards, modifiers, or shop items—the screenshot captures the tooltip while the cursor stays parked there!)
+  - `drag X1 Y1 X2 Y2` (reposition draggable items or cards if supported)
+  - `wait <seconds>` (append e.g. `wait 1.8` after playing a hand or opening a pack so scoring animations finish before capture)
+  - `key <name>`
+- For tiny card text or tooltips, inspect without spending a turn:
+  `python -m harness.step_universal "" --window "<WINDOW_TITLE>" --zoom X1 Y1 X2 Y2`
+  and inspect `frame_zoom.png`.
+
+Math & Probability Scratchpad (Optional):
+- You may run short one-off Python calculations via `python -c "..."` to check exact scoring math, expected value, or draw probabilities—ONLY using rules and numbers you have already observed on screen.
+
+Important Visual Note:
+- If the game has an animated background, `Visual Delta:` will stay non-zero even if a click missed its target. Always verify State Delta directly from the screenshot (selected cards raised, score/resources changed, tooltip visible).
+
+Play for <N_TURNS> turns (counting `[Desktop | Turn N]` output), updating your memory files as you go, then stop and summarize what you discovered.

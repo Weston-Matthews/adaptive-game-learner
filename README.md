@@ -4,6 +4,9 @@ An input-agnostic LLM skill (`SKILL.md`) and modular game-playing harness for sl
 
 Instead of relying on memorized walkthroughs or single-turn heuristics, the framework trains an agent to learn games empirically through a **three-tier memory hierarchy**, **LIFO goal stack**, **state-delta stuck detection**, **structured spatial graphing**, and **pure-vision grounding**.
 
+> ### Just want the Skill?
+> **[`SKILL.md`](SKILL.md) is completely standalone** — zero Python dependencies, no harness required. Download that single file and paste it directly into any LLM chat (Claude, ChatGPT, etc.) or drop it into an agent workspace (e.g., a Claude Code project or `.claude/skills/` folder). Everything else in this repo is optional tooling for automated play, logging, and evaluation.
+
 ---
 
 ## Core Cognitive Architecture (`SKILL.md`)
@@ -22,12 +25,12 @@ Instead of relying on memorized walkthroughs or single-turn heuristics, the fram
 
 | Phase | Status | Deliverable | Key Capabilities |
 | :--- | :--- | :--- | :--- |
-| **Phase 1 & 1.1** | Complete | `SKILL.md`, `play_pokemon.py`, `step_game.py`, `live_server.py` | 3-tier memory, LIFO goals, Distill & Prune, Action Batching (up to 20 inputs + early-stop guard), Claude Code Pro & API support. |
-| **Phase 2A** | Complete | `turn_logger.py`, `compare_runs.py` | Ground-truth JSONL logging across `live_server.py` and headless `step_game.py`, automatic memory-hygiene tracking, side-by-side run comparison. |
-| **Phase 2B** | Complete | `vision_delta.py` | Pure-vision pixel-diff & active-region detector, 256-bit dHash `A <-> B` oscillation warnings, and uniform-frame transition early-stops (zero RAM required). |
-| **Phase 2C** | Complete | `nav_tool.py`, `world_map.json` | Structured JSON topological graph with Dijkstra, A*, and BFS routing, nearest-POI lookup, and graph validation. |
-| **Phase 2D** | Complete | `auto_critic.py` | Automated 12-point rubric scorer, prior-leak scanner, Tier 2/3 hygiene auditor, and `batch_scores.md` logger. |
-| **Phase 3A** | Complete | `adapters/`, `step_universal.py` | Input-agnostic `GameAdapter` + DPI-aware Windows desktop adapter (`mss` + `user32.dll`), 0..1000 coordinate grid, `--zoom` crops, and live OS cursor-shape hover feedback (validated on *Submachine 0*, ready for *Baba Is You*). |
+| **Phase 1 & 1.1** | Complete | `SKILL.md`, `adapters/pyboy/` (`play_pokemon.py`, `step_game.py`, `live_server.py`) | 3-tier memory, LIFO goals, Distill & Prune, Action Batching (up to 20 inputs + early-stop guard), Claude Code Pro & API support. |
+| **Phase 2A** | Complete | `harness/turn_logger.py`, `eval/compare_runs.py` | Ground-truth JSONL logging across `live_server` and headless `step_game`, automatic memory-hygiene tracking, side-by-side run comparison. |
+| **Phase 2B** | Complete | `harness/vision_delta.py` | Pure-vision pixel-diff & active-region detector, 256-bit dHash `A <-> B` oscillation warnings, and uniform-frame transition early-stops (zero RAM required). |
+| **Phase 2C** | Complete | `harness/nav_tool.py`, `world_map.json` | Structured JSON topological graph with Dijkstra, A*, and BFS routing, nearest-POI lookup, and graph validation. |
+| **Phase 2D** | Complete | `eval/auto_critic.py` | Automated 12-point rubric scorer, prior-leak scanner, Tier 2/3 hygiene auditor, and `batch_scores.md` logger. |
+| **Phase 3A** | Complete | `adapters/desktop/`, `harness/step_universal.py` | Input-agnostic `GameAdapter` + DPI-aware Windows desktop adapter (`mss` + `user32.dll`), 0..1000 coordinate grid, `--zoom` crops, and live OS cursor-shape hover feedback (validated on *Submachine 0*, ready for *Baba Is You*). |
 | **Phase 3B** | Planned | `vision_som.py` | Set-of-Mark (SoM) numbered UI overlays + local OCR for dense mouse-driven HUDs (*Into the Breach*, *Slay the Spire*, *Balatro*). |
 | **Phase 3C** | Planned | `skills/` + System 1 Runner | Compiled procedural routines with interrupt-based System 2 wake-ups to cut frontier LLM calls by ≥50%. |
 | **Phase 4** | Planned | Autonomous Game Scientist | SQLite episodic/entity archive, sandboxed Python constraint/math solvers, save-state sandboxing, and Tier 4 self-patching `SKILL.md`. |
@@ -38,29 +41,39 @@ Instead of relying on memorized walkthroughs or single-turn heuristics, the fram
 
 ```text
 adaptive-game-learner/
-├── SKILL.md                        # Core adaptive-game-learner instructions & templates
+├── SKILL.md                        # Standalone skill: core adaptive-game-learner instructions & templates
+├── README.md
+├── LICENSE
+├── pyproject.toml                  # `pip install -e .` → importable harness / adapters / eval packages
+├── .gitignore                      # Excludes .venv/, ROMs, save states, logs/, memory/, runtime frames
+├── harness/                        # Core, game-agnostic orchestration & tools
+│   ├── step_universal.py           # Phase 3A universal desktop runner (grid, zoom, vision_delta, logs)
+│   ├── vision_delta.py             # Phase 2B pure-vision pixel-diff & dHash oscillation detector
+│   ├── turn_logger.py              # Phase 2A JSONL turn logger & HarnessSession state manager
+│   └── nav_tool.py                 # Phase 2C spatial graph manager & BFS/Dijkstra/A* pathfinder
 ├── adapters/
-│   ├── __init__.py
 │   ├── base.py                     # Universal GameAdapter abstract interface
-│   └── windows_desktop.py          # DPI-aware Windows capture, mouse/keyboard & cursor detector
-├── step_universal.py               # Phase 3A universal desktop runner (grid, zoom, vision_delta, logs)
-├── step_game.py                    # Game Boy CLI client (connects to live_server.py or runs headless)
-├── live_server.py                  # Optional 60 FPS SDL2 PyBoy window server
-├── play_pokemon.py                 # Standalone Anthropic API loop for automated PyBoy benchmarks
-├── vision_delta.py                 # Phase 2B pure-vision pixel-diff & dHash oscillation detector
-├── nav_tool.py                     # Phase 2C spatial graph manager & BFS/Dijkstra/A* pathfinder
-├── auto_critic.py                  # Phase 2D automated 12-point rubric & prior-leak critic
-├── ram_telemetry.py                # Optional Pokémon Red (USA) WRAM reader & DeltaTracker
-├── turn_logger.py                  # Phase 2A JSONL turn logger & HarnessSession state manager
-├── compare_runs.py                 # Side-by-side CLI benchmark comparator for logs/*.jsonl
-├── claude_prompt*.txt              # Ready-to-paste Claude Code starter prompts per game/mode
-├── requirements.txt                # Python dependencies
-├── .gitignore                      # Excludes .venv/, ROMs, save states, logs/, runtime state
-└── memory/                         # Per-game isolated memory folders (gitignored or versioned)
-    ├── working_memory.md           # Pokémon Red Tier 1/2/3 + world_map.json
-    ├── submachine0/                # Isolated Submachine 0 memory & map
-    └── babaisyou/                  # Isolated Baba Is You memory & map
+│   ├── desktop/
+│   │   ├── windows_desktop.py      # DPI-aware Windows capture, mouse/keyboard & cursor detector
+│   │   └── requirements.txt
+│   └── pyboy/
+│       ├── step_game.py            # Game Boy CLI client (connects to live_server or runs headless)
+│       ├── live_server.py          # Optional 60 FPS SDL2 PyBoy window server
+│       ├── ram_telemetry.py        # Optional Pokémon Red (USA) WRAM reader & DeltaTracker
+│       ├── play_pokemon.py         # Standalone Anthropic API loop for automated PyBoy benchmarks
+│       └── requirements.txt
+├── eval/                           # Benchmarking & rubric auditing
+│   ├── auto_critic.py              # Phase 2D automated 12-point rubric & prior-leak critic
+│   └── compare_runs.py             # Side-by-side CLI benchmark comparator for logs/*.jsonl
+└── prompts/                        # Generic Claude Code starter templates (fill in <PLACEHOLDERS>)
+    ├── pyboy_ram.txt
+    ├── pyboy_vision.txt
+    ├── desktop_point_and_click.txt
+    ├── desktop_card.txt
+    └── desktop_puzzle.txt
 ```
+
+Runtime files (`memory/`, `logs/`, `frame*.png`, `autosave.state`, `.harness_state.json`, `.universal_state.json`) are created in the **current working directory** — run all commands from the repo root.
 
 ---
 
@@ -82,12 +95,14 @@ adaptive-game-learner/
    ```
    *(If PowerShell blocks script execution, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once and retry.)*
 
-3. **Install Python dependencies:**
+3. **Install the harness and adapter dependencies:**
    ```powershell
    python -m pip install --upgrade pip
-   pip install pyboy pillow mss
+   pip install -e .
+   pip install -r adapters/desktop/requirements.txt   # Universal desktop adapter
+   pip install -r adapters/pyboy/requirements.txt     # PyBoy / Game Boy adapter
    ```
-   *(You do **not** need the `anthropic` SDK when running via a Claude Pro subscription in Claude Code.)*
+   *(Or use extras: `pip install -e ".[desktop,pyboy]"`. You do **not** need the `anthropic` SDK when running via a Claude Pro subscription in Claude Code.)*
 
 4. **Authenticate Claude Code on Claude Pro:**
    ```powershell
@@ -117,10 +132,11 @@ adaptive-game-learner/
 3. **Install dependencies:**
    ```bash
    pip install --upgrade pip
-   pip install -r requirements.txt
+   pip install -e ".[pyboy,api]"
+   # equivalently: pip install -e . && pip install -r adapters/pyboy/requirements.txt anthropic
    ```
 
-4. **Set your Anthropic API key (only needed for `play_pokemon.py`):**
+4. **Set your Anthropic API key (only needed for `adapters.pyboy.play_pokemon`):**
    ```fish
    # Fish:
    set -gx ANTHROPIC_API_KEY "sk-ant-your-key-here"
@@ -140,23 +156,23 @@ Launch the target game in **windowed mode** on your primary display, then bind a
 
 ```powershell
 # List visible window titles
-python step_universal.py --list-windows
+python -m harness.step_universal --list-windows
 
 # Capture Turn 1 (example: Submachine 0)
-python step_universal.py "" --window "Submachine" --new-run --run-name submachine0_blind
+python -m harness.step_universal "" --window "Submachine" --new-run --run-name submachine0_blind
 
 # Capture Turn 1 (example: Baba Is You)
-python step_universal.py "" --window "Baba Is You" --new-run --run-name babaisyou_blind
+python -m harness.step_universal "" --window "Baba Is You" --new-run --run-name babaisyou_blind
 ```
 
 - **Mouse / Point-and-Click commands:** `click X Y`, `dclick X Y`, `rclick X Y`, `hover X Y`, `drag X1 Y1 X2 Y2` (coordinates normalized `0..1000` on `frame_grid.png`).
 - **Keyboard commands:** `key <name>` or `key <name> xN` (up to 15 repeats), `wait <seconds>`.
 - **Close-up inspection (free, no turn spent):**
   ```powershell
-  python step_universal.py "" --window "Submachine" --zoom X1 Y1 X2 Y2
+  python -m harness.step_universal "" --window "Submachine" --zoom X1 Y1 X2 Y2
   ```
 
-Launch `claude` in the project directory and paste the matching `claude_prompt_*.txt` to run 15-turn batches. Run `/clear` between batches to keep token usage low while memory persists on disk.
+Launch `claude` in the project directory and paste the matching `prompts/desktop_*.txt` template (fill in `<GAME_SLUG>`, `<WINDOW_TITLE>`, `<N_TURNS>`) to run 15-turn batches. Run `/clear` between batches to keep token usage low while memory persists on disk.
 
 ---
 
@@ -166,55 +182,55 @@ Place your legally dumped Pokémon Red (USA) ROM in the project root as `pokemon
 
 - **Optional Live Window (Terminal 1):**
   ```powershell
-  python live_server.py
+  python -m adapters.pyboy.live_server
   ```
-- **Generate Opening Frame (Terminal 2, or headless without `live_server.py`):**
+- **Generate Opening Frame (Terminal 2, or headless without `live_server`):**
   ```powershell
   # RAM-assisted run:
-  python step_game.py "wait" --new-run --run-name run_ram
+  python -m adapters.pyboy.step_game "wait" --new-run --run-name run_ram
 
-  # Pure vision-only run (uses vision_delta.py, hides RAM from Claude):
-  python step_game.py "wait" --vision-only --new-run --run-name run_vis
+  # Pure vision-only run (uses harness.vision_delta, hides RAM from Claude):
+  python -m adapters.pyboy.step_game "wait" --vision-only --new-run --run-name run_vis
   ```
-- Launch `claude` and paste `claude_prompt.txt` (RAM-assisted) or `claude_prompt_vision.txt` (`--vision-only`).
+- Launch `claude` and paste `prompts/pyboy_ram.txt` (RAM-assisted) or `prompts/pyboy_vision.txt` (`--vision-only`), filling in the `<PLACEHOLDERS>`.
 
 ---
 
-### 3. Automated API Benchmarks (`play_pokemon.py`)
+### 3. Automated API Benchmarks (`adapters.pyboy.play_pokemon`)
 
 ```bash
 # RAM-assisted baseline
-python play_pokemon.py --max-turns 40
+python -m adapters.pyboy.play_pokemon --max-turns 40
 
 # Vision-only run (fresh start)
 rm -rf autosave.state memory/
-python play_pokemon.py --vision-only --max-turns 40
+python -m adapters.pyboy.play_pokemon --vision-only --max-turns 40
 ```
 
 ---
 
 ## Tooling, Navigation & Evaluation
 
-### Spatial Graph & Pathfinder (`nav_tool.py`)
+### Spatial Graph & Pathfinder (`harness.nav_tool`)
 ```powershell
 # Find optimal route (dijkstra, astar, or bfs)
-python nav_tool.py --map memory\world_map.json route viridian_forest viridian_pokecenter
+python -m harness.nav_tool --map memory\world_map.json route viridian_forest viridian_pokecenter
 
 # Route to nearest matching POI (e.g., healer, shop)
-python nav_tool.py --map memory\world_map.json nearest viridian_forest healer
+python -m harness.nav_tool --map memory\world_map.json nearest viridian_forest healer
 
 # Validate graph integrity (broken edges, missing region_pos, node kinds)
-python nav_tool.py --map memory\world_map.json validate
+python -m harness.nav_tool --map memory\world_map.json validate
 ```
 
-### Automated 12-Point Rubric Critic (`auto_critic.py`)
+### Automated 12-Point Rubric Critic (`eval.auto_critic`)
 Run after each 10–15 turn batch before `/clear`:
 ```powershell
-python auto_critic.py --memory-dir memory --game pokemon_red --batch-num 1 --append-scorecard batch_scores.md
-python auto_critic.py --memory-dir memory\submachine0 --game submachine0 --batch-num sub0_1
+python -m eval.auto_critic --memory-dir memory --game pokemon_red --batch-num 1 --append-scorecard batch_scores.md
+python -m eval.auto_critic --memory-dir memory\submachine0 --game submachine0 --batch-num sub0_1
 ```
 
-### Side-by-Side Run Comparison (`compare_runs.py`)
+### Side-by-Side Run Comparison (`eval.compare_runs`)
 ```powershell
-python compare_runs.py logs\*.jsonl
+python -m eval.compare_runs logs\*.jsonl
 ```

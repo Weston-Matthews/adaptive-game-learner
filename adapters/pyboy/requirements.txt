@@ -1,0 +1,6 @@
+# PyBoy (Game Boy) adapter
+pyboy
+pillow
+
+# Optional: only needed for direct Anthropic API mode (python -m adapters.pyboy.play_pokemon)
+# anthropic

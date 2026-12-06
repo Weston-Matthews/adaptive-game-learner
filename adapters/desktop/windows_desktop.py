@@ -1,4 +1,4 @@
-# windows_desktop.py
+# adapters/desktop/windows_desktop.py
 
 from __future__ import annotations
 

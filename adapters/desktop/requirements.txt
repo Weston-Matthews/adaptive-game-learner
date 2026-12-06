@@ -1,0 +1,3 @@
+# Universal desktop adapter (Windows): screen capture + input via user32.dll (ctypes, stdlib)
+pillow
+mss

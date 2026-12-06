@@ -10,8 +10,8 @@ import anthropic
 from PIL import Image
 from pyboy import PyBoy
 
-from ram_telemetry import DeltaTracker, read_pokemon_red_state
-from turn_logger import TurnLogger
+from adapters.pyboy.ram_telemetry import DeltaTracker, read_pokemon_red_state
+from harness.turn_logger import TurnLogger
 
 # --- Configuration ---
 ROM_PATH = "pokemon_red.gb"
