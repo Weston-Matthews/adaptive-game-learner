@@ -134,3 +134,4 @@ Update the memory files (Workspace Mode) or output the updated Markdown state bl
 - **Re-testing Failed Ideas:** Never delete an active failed hypothesis silently. Log it in the Disproven Graveyard so it does not resurface 15 turns later; only prune it once the situation is permanently behind you.
 - **Unbounded Grinding:** Never enter a grind loop without a concrete exit condition (level, gold amount, or item count).
 - **Spatial Drift:** Update the Topological Map in compact `Node -> [Exits] | POIs` format whenever you enter a new room, town, or route so you do not wander in circles.
+- **Complex Perception:** In angled 3D/2.5D cameras, objects floating high overhead and objects in the far background both appear high on screen. Always check for a shadow on the ground to tell whether an object is overhead (reachable by jumping/floating) vs. in the background.
