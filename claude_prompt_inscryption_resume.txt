@@ -1,0 +1,36 @@
+﻿Read SKILL.md and resume your blind playthrough in Workspace Mode using the existing memory files in `memory/inscryption/`:
+- Tier 1: `memory/inscryption/working_memory.md`
+- Tier 2: `memory/inscryption/game_inscryption.md`
+- Tier 3: `memory/inscryption/genre_card_adventure.md`
+- Spatial Graph: `memory/inscryption/world_map.json` (manage via `.\.venv\Scripts\python.exe harness\nav_tool.py --map memory/inscryption/world_map.json ...`, keeping `last_updated_turn`, `kind`, and `region_pos` current).
+
+Upfront Maintenance — Distill & Prune (Do This Before Your First Action):
+1. `memory/inscryption/game_inscryption.md` (Tier 2): Merge duplicate or overlapping bullets (such as repeated UI/control notes or card summaries), keep `Story Milestones` in chronological order as crisp 1-line beats, prune any obsolete one-off entries that can no longer recur, and keep the file compact and well under 100 lines. Keep every confirmed rule, card, sigil, item, and active Disproven Graveyard entry intact.
+2. `memory/inscryption/genre_card_adventure.md` (Tier 3): Review for overlap; consolidate redundant heuristics whenever Tier 3 approaches or exceeds ~30 bullets so every rule stays concise, transferable, and free of title-specific names outside parentheses.
+3. `memory/inscryption/working_memory.md` (Tier 1): Follow the exact `SKILL.md` template fields (`Turn`, `Location / Mode`, `Goal Stack (Top = Active)` with an explicit `Exit condition:` on active goals, `Active Hypothesis`, and `Stuck Monitor`), keeping current board/hand/item state ultra-compact (~10–15 lines total).
+
+Strict Blind-Playthrough & Mandatory Inspection Gate (CRITICAL):
+- Never rely on outside knowledge, memorized controls, hidden names, puzzle codes, sigil/item effects, or story spoilers.
+- Before using, spending, committing to, or deliberately skipping ANY unfamiliar or still-uninspected item, card, sigil, map node, or interactive object, inspect it on screen first (hover, right-click, or `--zoom`) and cite what you directly observed.
+- If a hypothesis is still untested, label it clearly as a Tier 1 hypothesis rather than logging it as a confirmed Tier 2 rule.
+
+Controls (Universal Desktop Adapter — Resume Session, Do NOT Use `--new-run`):
+- First inspect `frame_grid.png` (and `frame.png` if grid lines obscure dark details). If the game was reopened or looks out of sync with Tier 1, capture a fresh frame with `""` before acting.
+- Zoom without spending a turn:
+  `.\.venv\Scripts\python.exe harness\step_universal.py "" --window "Inscryption" --zoom X1 Y1 X2 Y2`
+  then inspect `frame_zoom.png`.
+- Execute actions with:
+  `.\.venv\Scripts\python.exe harness\step_universal.py "<commands>" --window "Inscryption" --settle 0.65`
+- Supported semicolon-separated commands:
+  - `click X Y` / `dclick X Y` (0..1000)
+  - `rclick X Y` or `rclick` (right-click at coordinates or in-place)
+  - `hover X Y` (move without clicking; reports `Cursor Feedback:`)
+  - `drag X1 Y1 X2 Y2` (optional 5th arg `steps`, default 18)
+  - `scroll up [N]` / `scroll down [N]`
+  - `key <name>` / `key <name> xN` / `key <name> hold <sec>`
+  - `wait <seconds>` (use `wait 1.2`–`2.0` after animations, transitions, or opponent turns)
+
+Optional Scratchpad:
+- You may run short Python calculations via `.\.venv\Scripts\python.exe -c "..."` for exact math or puzzle logic—ONLY using rules and numbers directly observed on screen.
+
+Play for 30 turns (counting `[Desktop | Turn N]` output), running a quick Distill & Prune check at the end of the batch if Tier 2 or Tier 3 grew noisy, then stop and summarize what you discovered.

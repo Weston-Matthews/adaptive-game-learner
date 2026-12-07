@@ -50,13 +50,18 @@ user32.mouse_event.argtypes = [
 user32.keybd_event.argtypes = [
     wintypes.BYTE, wintypes.BYTE, wintypes.DWORD, ctypes.c_size_t
 ]
+user32.MapVirtualKeyW.argtypes = [wintypes.UINT, wintypes.UINT]
+user32.MapVirtualKeyW.restype = wintypes.UINT
 
 MOUSEEVENTF_MOVE = 0x0001
 MOUSEEVENTF_LEFTDOWN = 0x0002
 MOUSEEVENTF_LEFTUP = 0x0004
 MOUSEEVENTF_RIGHTDOWN = 0x0008
 MOUSEEVENTF_RIGHTUP = 0x0010
+MOUSEEVENTF_WHEEL = 0x0800
+KEYEVENTF_EXTENDEDKEY = 0x0001
 KEYEVENTF_KEYUP = 0x0002
+EXTENDED_VKS = {0x25, 0x26, 0x27, 0x28}  # Arrow keys
 
 STD_CURSORS = {
     "ARROW": 32512,
@@ -194,32 +199,46 @@ class WindowsDesktopAdapter(GameAdapter):
         user32.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
         return label
 
-    def _right_click(self, nx: int, ny: int) -> str:
-        _, label = self._move(nx, ny)
+    def _right_click(self, nx: int | None = None, ny: int | None = None) -> str:
+        if nx is not None and ny is not None:
+            _, label = self._move(nx, ny)
+        else:
+            _, label = get_cursor_label(self.std_handles)
         user32.mouse_event(MOUSEEVENTF_RIGHTDOWN, 0, 0, 0, 0)
-        time.sleep(0.05)
+        time.sleep(0.07)
         user32.mouse_event(MOUSEEVENTF_RIGHTUP, 0, 0, 0, 0)
         return label
 
-    def _drag(self, x1: int, y1: int, x2: int, y2: int, steps: int = 12) -> None:
+    def _drag(self, x1: int, y1: int, x2: int, y2: int, steps: int = 18) -> None:
+        self._move(x1, y1)
         sx1, sy1 = self.norm_to_screen(x1, y1)
         sx2, sy2 = self.norm_to_screen(x2, y2)
-        user32.SetCursorPos(sx1, sy1)
-        time.sleep(0.06)
         user32.mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0)
-        for i in range(1, steps + 1):
-            t = i / steps
-            user32.SetCursorPos(int(sx1 + (sx2 - sx1) * t), int(sy1 + (sy2 - sy1) * t))
+        time.sleep(0.08)
+        for i in range(1, max(2, steps) + 1):
+            t = i / max(2, steps)
+            cx = int(round(sx1 + (sx2 - sx1) * t))
+            cy = int(round(sy1 + (sy2 - sy1) * t))
+            user32.SetCursorPos(cx, cy)
+            # Zero-delta move triggers WM_MOUSEMOVE in Unity without overshooting SetCursorPos
+            user32.mouse_event(MOUSEEVENTF_MOVE, 0, 0, 0, 0)
             time.sleep(0.02)
+        time.sleep(0.08)
         user32.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
 
-    def _press_key(self, key_name: str) -> None:
+    def _scroll(self, clicks: int) -> None:
+        delta = ctypes.c_uint32(clicks * 120).value
+        user32.mouse_event(MOUSEEVENTF_WHEEL, 0, 0, delta, 0)
+
+    def _press_key(self, key_name: str, hold_s: float = 0.08) -> None:
         vk = VK_MAP.get(key_name.lower())
         if vk is None:
             raise ValueError(f"Unsupported key '{key_name}'.")
-        user32.keybd_event(vk, 0, 0, 0)
-        time.sleep(0.05)
-        user32.keybd_event(vk, 0, KEYEVENTF_KEYUP, 0)
+        scan = user32.MapVirtualKeyW(vk, 0)
+        flags = KEYEVENTF_EXTENDEDKEY if vk in EXTENDED_VKS else 0
+        user32.keybd_event(vk, scan, flags, 0)
+        time.sleep(hold_s)
+        user32.keybd_event(vk, scan, flags | KEYEVENTF_KEYUP, 0)
 
     def execute(self, commands: Iterable[str]) -> ActionOutcome:
         cmds = [c.strip() for c in commands if c.strip()]
@@ -251,12 +270,17 @@ class WindowsDesktopAdapter(GameAdapter):
                 outcome.last_point_norm = (nx, ny)
                 time.sleep(self.settle_s)
 
-            elif op == "rclick" and len(parts) == 3:
-                nx, ny = int(parts[1]), int(parts[2])
-                cur = self._right_click(nx, ny)
-                outcome.executed.append(f"rclick {nx} {ny}")
-                outcome.cursor_events.append(f"({nx},{ny})->{cur}")
-                outcome.last_point_norm = (nx, ny)
+            elif op == "rclick" and len(parts) in (1, 3):
+                if len(parts) == 3:
+                    nx, ny = int(parts[1]), int(parts[2])
+                    cur = self._right_click(nx, ny)
+                    outcome.executed.append(f"rclick {nx} {ny}")
+                    outcome.cursor_events.append(f"({nx},{ny})->{cur}")
+                    outcome.last_point_norm = (nx, ny)
+                else:
+                    cur = self._right_click()
+                    outcome.executed.append("rclick")
+                    outcome.cursor_events.append(f"(in-place)->{cur}")
                 time.sleep(self.settle_s)
 
             elif op == "hover" and len(parts) == 3:
@@ -267,20 +291,35 @@ class WindowsDesktopAdapter(GameAdapter):
                 outcome.last_point_norm = (nx, ny)
                 time.sleep(0.15)
 
-            elif op == "drag" and len(parts) == 5:
+            elif op == "drag" and len(parts) in (5, 6):
                 x1, y1, x2, y2 = map(int, parts[1:5])
-                self._drag(x1, y1, x2, y2)
+                steps = min(max(int(parts[5]), 4), 40) if len(parts) == 6 else 18
+                self._drag(x1, y1, x2, y2, steps=steps)
                 outcome.executed.append(f"drag {x1} {y1} -> {x2} {y2}")
                 outcome.last_point_norm = (x2, y2)
                 time.sleep(self.settle_s)
 
+            elif op == "scroll" and len(parts) >= 2:
+                direction = parts[1].lower()
+                amount = int(parts[2]) if len(parts) >= 3 else 3
+                clicks = amount if direction == "up" else -amount if direction == "down" else int(direction)
+                self._scroll(clicks)
+                outcome.executed.append(f"scroll {clicks}")
+                time.sleep(0.25)
+
             elif op == "key" and len(parts) >= 2:
                 key_name = parts[1].lower()
-                repeat = int(parts[2][1:]) if len(parts) == 3 and parts[2].lower().startswith("x") else 1
-                for _ in range(min(repeat, 15)):
-                    self._press_key(key_name)
-                    time.sleep(0.20)
-                outcome.executed.append(f"key {key_name}" + (f" x{repeat}" if repeat > 1 else ""))
+                if len(parts) == 4 and parts[2].lower() == "hold":
+                    hold_s = min(max(float(parts[3]), 0.05), 3.0)
+                    self._press_key(key_name, hold_s=hold_s)
+                    outcome.executed.append(f"key {key_name} hold {hold_s:.2f}s")
+                    time.sleep(self.settle_s)
+                else:
+                    repeat = int(parts[2][1:]) if len(parts) == 3 and parts[2].lower().startswith("x") else 1
+                    for _ in range(min(repeat, 15)):
+                        self._press_key(key_name)
+                        time.sleep(0.22)
+                    outcome.executed.append(f"key {key_name}" + (f" x{repeat}" if repeat > 1 else ""))
 
             elif op == "wait":
                 sec = float(parts[1]) if len(parts) >= 2 else self.settle_s

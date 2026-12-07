@@ -24,9 +24,11 @@ frame.png
 frame_grid.png
 frame_zoom.png
 prev_frame.png
+frame_bright.png
 prev_desktop_frame.png
 zoom*.png
 
 # Local secrets & archives
 .env
 *.zip
+*.bak

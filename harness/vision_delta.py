@@ -135,6 +135,9 @@ def analyze_frame_delta(
     prev_stagnant_turns: int = 0,
     recent_hashes: list[str] | None = None,
     stagnant_threshold_pct: float = STAGNANT_PCT_THRESHOLD,
+    pixel_diff_threshold: int = PIXEL_DIFF_THRESHOLD,
+    subtle_hud: bool = True,
+    ambient_hash_max: int | None = None,
 ) -> tuple[VisionDeltaReport, list[str]]:
     """Compare prev_img and curr_img, returning (report, updated_recent_hashes)."""
     history = list(recent_hashes or [])
@@ -164,7 +167,7 @@ def analyze_frame_delta(
     diff_rgb = ImageChops.difference(prev_norm, curr_norm)
     r, g, b = diff_rgb.split()
     max_diff = ImageChops.lighter(ImageChops.lighter(r, g), b)
-    mask = max_diff.point(lambda p: 255 if p >= PIXEL_DIFF_THRESHOLD else 0)
+    mask = max_diff.point(lambda p: 255 if p >= pixel_diff_threshold else 0)
 
     total_pixels = curr_norm.width * curr_norm.height
     changed_pixels = mask.histogram()[255]
@@ -173,14 +176,24 @@ def analyze_frame_delta(
     region = _describe_region(bbox, curr_norm.width, curr_norm.height, diff_pct)
 
     # Catch tiny battle HP-bar ticks in the upper viewport while ignoring bottom dialogue arrows
-    cutoff_y = int(curr_norm.height * UPPER_HUD_CUTOFF)
-    upper_changed = mask.crop((0, 0, curr_norm.width, cutoff_y)).histogram()[255]
-    upper_pct = (upper_changed / total_pixels) * 100.0
-    is_subtle_hud = (diff_pct < stagnant_threshold_pct) and (upper_pct >= SUBTLE_HUD_MIN_PCT)
-    if is_subtle_hud:
-        region = f"subtle-hud ({upper_changed}px)"
+    is_subtle_hud = False
+    if subtle_hud:
+        cutoff_y = int(curr_norm.height * UPPER_HUD_CUTOFF)
+        upper_changed = mask.crop((0, 0, curr_norm.width, cutoff_y)).histogram()[255]
+        upper_pct = (upper_changed / total_pixels) * 100.0
+        is_subtle_hud = (diff_pct < stagnant_threshold_pct) and (upper_pct >= SUBTLE_HUD_MIN_PCT)
+        if is_subtle_hud:
+            region = f"subtle-hud ({upper_changed}px)"
 
-    is_stagnant = (diff_pct < stagnant_threshold_pct) and not is_subtle_hud
+    # Perceptual dHash guard for animated candlelight / dust motes
+    is_ambient_static = False
+    if ambient_hash_max is not None and history:
+        prev_dist = hamming_distance_hex(curr_hash, history[-1])
+        if prev_dist <= ambient_hash_max and diff_pct < (stagnant_threshold_pct * 3.0):
+            is_ambient_static = True
+            region = f"ambient-flicker (dHash={prev_dist})"
+
+    is_stagnant = ((diff_pct < stagnant_threshold_pct) and not is_subtle_hud) or is_ambient_static
     stagnant_turns = (prev_stagnant_turns + 1) if is_stagnant else 0
 
     # Oscillation check: frame changed from t-1, yet matches an earlier frame (t-2..t-6)
