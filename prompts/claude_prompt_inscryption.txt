@@ -1,0 +1,37 @@
+﻿Read SKILL.md and operate in Workspace Mode using isolated memory files in `memory/inscryption/`:
+- Tier 1: `memory/inscryption/working_memory.md`
+- Tier 2: `memory/inscryption/game_inscryption.md`
+- Tier 3: `memory/inscryption/genre_card_adventure.md`
+- Spatial Graph: `memory/inscryption/world_map.json` (use `.\.venv\Scripts\python.exe nav_tool.py --map memory/inscryption/world_map.json ...` ONLY if/when you discover persistent navigable locations, rooms, or views; keep transient combat/board state in Tier 1).
+
+Create any missing files in `memory/inscryption/` cleanly on Turn 1.
+
+Strict Blind-Playthrough & Mandatory Inspection Gate (CRITICAL):
+- Never rely on outside knowledge, memorized controls, hidden puzzle codes, character names, symbol/icon effects, or story spoilers.
+- Treat every unfamiliar symbol, object, card, resource, UI element, or interactive view as unknown until verified on screen.
+- Before committing to any irreversible choice, puzzle input, purchase, sacrifice, or resource spend, inspect any available hover states, tooltips, clickable objects, or in-game reference materials first and cite what you observed directly on screen.
+- If the game presents an unfamiliar or nonstandard UI, run low-cost experiments (hovering, clicking, right-clicking, dragging, or testing standard movement/menu keys) to empirically map how the interface responds, and record both confirmed controls and failed attempts in Tier 2 / Disproven Graveyard.
+
+Controls (Universal Desktop Adapter):
+- Primary image: ALWAYS inspect `frame_grid.png` (normalized 0..1000 coordinate grid with a red crosshair on your last click/hover). You may also inspect `frame.png` if grid lines obscure small symbols or dark artwork.
+- For small symbols, icons, fine markings, or dark details, inspect closely without spending a turn:
+  `.\.venv\Scripts\python.exe harness\step_universal.py "" --window "Inscryption" --zoom X1 Y1 X2 Y2`
+  and inspect `frame_zoom.png`.
+- Run actions with:
+  `.\.venv\Scripts\python.exe harness\step_universal.py "<commands>" --window "Inscryption" --settle 0.65`
+- Supported semicolon-separated commands:
+  - `click X Y` / `dclick X Y` (left-click / double-click at 0..1000)
+  - `rclick X Y` or `rclick` (right-click at coordinates or in-place)
+  - `hover X Y` (move cursor without clicking; reports `Cursor Feedback:` and reveals hover reactions)
+  - `drag X1 Y1 X2 Y2` (click-and-drag smoothly from start to target; optional 5th arg `steps`, default 18)
+  - `scroll up [N]` / `scroll down [N]` (mouse wheel)
+  - `key <name>` / `key <name> xN` / `key <name> hold <sec>` (supports `w`, `a`, `s`, `d`, `up`, `down`, `left`, `right`, `enter`, `esc`, `space`, `tab`, `backspace`, `a`-`z`, `0`-`9`)
+  - `wait <seconds>` (use `wait 1.2`–`2.0` after animated sequences, transitions, or opponent turns so the scene finishes settling)
+
+Visual Delta Note:
+- Ambient-flicker filtering is enabled for this run, but animated lighting or dark scenes can still cause small visual noise. Always confirm real state changes directly from `frame_grid.png` / `frame.png`.
+
+Optional Scratchpad:
+- You may run short Python calculations via `.\.venv\Scripts\python.exe -c "..."` for exact math or puzzle logic—ONLY using rules and values you have already observed on screen.
+
+Play for 15 turns (counting `[Desktop | Turn N]` output), updating your memory files as you go, then stop and summarize what you discovered.

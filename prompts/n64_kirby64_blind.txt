@@ -1,0 +1,21 @@
+Read `SKILL.md` and operate in Workspace Mode using `memory/kirby64/working_memory.md`, `memory/kirby64/game_kirby64.md`, and `memory/kirby64/genre_platformer.md` (create `memory/kirby64/` if missing).
+
+You are playing an N64 action-platformer in PAUSE-AND-STEP VISION-ONLY MODE. Time is completely frozen while you think and update memory files.
+
+On each turn:
+1. Inspect `frame.png` (current crisp frame) AND `frame_strip.png` (2x2 motion contact sheet showing trajectory across the last burst—use it to judge jump height, falling velocity, and enemy movement).
+2. Follow all steps of the Turn Loop in `SKILL.md` (including Distill & Prune for Tier 2 and Generalize for Tier 3).
+3. Execute timed controller holds with:
+   `.\.venv\Scripts\python.exe harness\step_n64.py "<commands>"`
+
+Controller Grammar (60 frames = 1.0 second; max 300 frames per turn):
+- Digital buttons: `up`, `down`, `left`, `right`, `a`, `b`, `z`, `l`, `r`, `start`, `c_up`, `c_down`, `c_left`, `c_right`
+- Combine simultaneous holds with `+` and chain timed segments with `;`:
+  - Tap / menu confirm: `a:10` or `start:10`
+  - Run + jump: `right:25; right+a:18`
+  - Repeated taps (auto-inserts 6f release gap): `a:10 x3`
+  - Pause / let animations settle: `wait:30`
+- Keep bursts short (15–45 frames) near enemies, pits, or platforms; use longer bursts (60–120 frames) for title screens, cutscenes, or open straightaways.
+- Rely strictly on empirical observation—never assume undocumented controls or power combinations until tested on screen.
+
+Play for 20 turns, then stop and summarize your progress, confirmed controls/mechanics, and current goal.

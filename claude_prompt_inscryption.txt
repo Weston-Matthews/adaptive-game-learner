@@ -34,4 +34,4 @@ Visual Delta Note:
 Optional Scratchpad:
 - You may run short Python calculations via `.\.venv\Scripts\python.exe -c "..."` for exact math or puzzle logic—ONLY using rules and values you have already observed on screen.
 
-Play for 15 turns (counting `[Desktop | Turn N]` output), updating your memory files as you go, then stop and summarize what you discovered.
+Play for 50 turns (counting `[Desktop | Turn N]` output), updating your memory files as you go, then stop and summarize what you discovered.

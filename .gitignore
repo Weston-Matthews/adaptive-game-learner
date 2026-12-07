@@ -12,6 +12,8 @@ build/
 *.ram
 *.state
 *.exe
+games/
+tools/
 
 # Runtime outputs & local session state
 logs/
@@ -27,8 +29,21 @@ prev_frame.png
 frame_bright.png
 prev_desktop_frame.png
 zoom*.png
+*.mp4
 
 # Local secrets & archives
 .env
 *.zip
 *.bak
+# N64 / BizHawk runtime
+.n64_state.json
+prev_n64_frame.png
+frame_strip.png
+adapters/bizhawk/ipc/
+checkpoints_n64/
+*.z64
+*.n64
+*.v64
+*.State
+*.mp4
+*.bk2
